@@ -1,0 +1,184 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiveColorApp.ViewModels"
+             x:Class="DiveColorApp.Views.BatchView"
+             x:DataType="vm:BatchViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ── Toolbar ─────────────────────────────────────────────────── -->
+    <Border Grid.Row="0"
+            BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <!-- Left: file management -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+          <Button Content="Add Files…"      Command="{Binding AddFilesCommand}"      Padding="10,6" />
+          <Button Content="Clear All"       Command="{Binding ClearFilesCommand}"
+                  IsEnabled="{Binding HasFiles}"                                    Padding="10,6" />
+        </StackPanel>
+        <!-- Right: process controls -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Content="Process"
+                  Command="{Binding ProcessCommand}"
+                  IsEnabled="{Binding CanProcess}"
+                  Padding="14,6" />
+          <Button Content="Stop"
+                  Command="{Binding StopCommand}"
+                  IsEnabled="{Binding CanStop}"
+                  Padding="14,6" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ── Main area ───────────────────────────────────────────────── -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,280">
+
+      <!-- File list -->
+      <Grid Grid.Column="0" RowDefinitions="*,Auto">
+        <ListBox Grid.Row="0"
+                 ItemsSource="{Binding Files}"
+                 SelectionMode="Multiple"
+                 Margin="0"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="vm:BatchFileItem">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="4,3">
+                <!-- Status icon -->
+                <TextBlock Grid.Column="0" Width="20" VerticalAlignment="Center"
+                           Text="{Binding Status, Converter={x:Static vm:BatchStatusIconConverter.Instance}}"
+                           FontSize="14" Margin="0,0,8,0" />
+                <!-- File name -->
+                <TextBlock Grid.Column="1" Text="{Binding FileName}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <!-- Status text -->
+                <TextBlock Grid.Column="2" Text="{Binding StatusText}"
+                           Foreground="{Binding Status, Converter={x:Static vm:BatchStatusColorConverter.Instance}}"
+                           FontSize="11" Opacity="0.8" VerticalAlignment="Center"
+                           Margin="12,0,8,0" MinWidth="120" />
+                <!-- Remove button -->
+                <Button Grid.Column="3" Content="✕" Padding="4,2" FontSize="11"
+                        Command="{Binding $parent[ListBox].DataContext.(vm:BatchViewModel).RemoveSelectedCommand}"
+                        CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Empty state -->
+        <TextBlock Grid.Row="0" IsVisible="{Binding !HasFiles}"
+                   Text="Click 'Add Files…' to select images for batch processing"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Opacity="0.45" FontSize="15" />
+
+        <!-- Progress bar -->
+        <ProgressBar Grid.Row="1" Value="{Binding OverallProgress}" Maximum="100"
+                     Height="6" IsVisible="{Binding IsProcessing}" Margin="0" />
+      </Grid>
+
+      <!-- Settings panel -->
+      <Border Grid.Column="1"
+              BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+              BorderThickness="1,0,0,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="16,12,16,16" Spacing="14">
+
+            <!-- Output folder -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="OUTPUT FOLDER" FontSize="10" FontWeight="SemiBold" Opacity="0.55" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <TextBox Grid.Column="0"
+                         Text="{Binding OutputFolder, Mode=TwoWay}"
+                         PlaceholderText="Same as source"
+                         FontSize="12" />
+                <Button Grid.Column="1" Content="Browse…"
+                        Command="{Binding BrowseOutputFolderCommand}"
+                        Padding="8,6" FontSize="12" />
+              </Grid>
+            </StackPanel>
+
+            <!-- File naming -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="FILE NAMING" FontSize="10" FontWeight="SemiBold" Opacity="0.55" />
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,6,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Prefix" VerticalAlignment="Center" FontSize="12" />
+                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding FilePrefix, Mode=TwoWay}"
+                           PlaceholderText="optional" FontSize="12" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Suffix" VerticalAlignment="Center" FontSize="12" />
+                <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding FileSuffix, Mode=TwoWay}"
+                           PlaceholderText="_processed" FontSize="12" />
+              </Grid>
+              <TextBlock Text="Output name: {prefix}{original}{suffix}.ext"
+                         FontSize="11" Opacity="0.5" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <!-- Output format -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="OUTPUT FORMAT" FontSize="10" FontWeight="SemiBold" Opacity="0.55" />
+              <ComboBox ItemsSource="{Binding OutputFormats}"
+                        SelectedItem="{Binding OutputFormat, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" FontSize="12" />
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                    IsVisible="{Binding OutputFormat, Converter={x:Static vm:BatchJpegQualityVisConverter.Instance}}">
+                <TextBlock Grid.Column="0" Text="Quality" VerticalAlignment="Center" FontSize="12" />
+                <Slider Grid.Column="1" Value="{Binding JpegQuality, Mode=TwoWay}"
+                        Minimum="60" Maximum="100" TickFrequency="1" SmallChange="1" />
+              </Grid>
+              <TextBlock Text="{Binding JpegQuality, StringFormat='JPEG quality: {0}'}"
+                         FontSize="11" Opacity="0.6"
+                         IsVisible="{Binding OutputFormat, Converter={x:Static vm:BatchJpegQualityVisConverter.Instance}}" />
+            </StackPanel>
+
+            <!-- Parallel threads -->
+            <StackPanel Spacing="4">
+              <TextBlock Text="PERFORMANCE" FontSize="10" FontWeight="SemiBold" Opacity="0.55" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Slider Grid.Column="0" Value="{Binding MaxDegreeOfParallelism, Mode=TwoWay}"
+                        Minimum="1" Maximum="16" TickFrequency="1" SmallChange="1" />
+                <TextBlock Grid.Column="1" Width="40"
+                           Text="{Binding MaxDegreeOfParallelism, StringFormat='{}{0} core(s)'}"
+                           VerticalAlignment="Center" FontSize="11" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Preset -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="PROCESSING PRESET" FontSize="10" FontWeight="SemiBold" Opacity="0.55" />
+              <Button Content="Load Preset…" Command="{Binding LoadPresetCommand}"
+                      HorizontalAlignment="Stretch" Padding="8,6" FontSize="12" />
+              <Border IsVisible="{Binding LoadedPresetName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                      Background="{DynamicResource AccentFillColorDefaultBrush}"
+                      CornerRadius="4" Padding="8,4">
+                <TextBlock Text="{Binding LoadedPresetName, StringFormat='Active: {0}'}"
+                           FontSize="11" Foreground="White" />
+              </Border>
+              <TextBlock IsVisible="{Binding LoadedPresetName, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                         Text="No preset loaded — default settings will be used"
+                         FontSize="11" Opacity="0.55" TextWrapping="Wrap" />
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- ── Status bar ──────────────────────────────────────────────── -->
+    <Border Grid.Row="2"
+            BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="12,4">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                   VerticalAlignment="Center" FontSize="12" Opacity="0.8"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" FontSize="12" Opacity="0.7"
+                   Text="{Binding OverallProgress, StringFormat='{}{0:F0}%'}"
+                   IsVisible="{Binding IsProcessing}"
+                   VerticalAlignment="Center" Margin="8,0,0,0" />
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

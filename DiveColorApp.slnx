@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="DiveColorApp.Desktop/DiveColorApp.Desktop.csproj" />
+  <Project Path="DiveColorApp.Browser/DiveColorApp.Browser.csproj" />
+  <Project Path="DiveColorApp/DiveColorApp.csproj" />
+  <Project Path="DiveColorApp.Processing/DiveColorApp.Processing.csproj" />
+  <Project Path="DiveColorApp.Tests/DiveColorApp.Tests.csproj" />
+</Solution>

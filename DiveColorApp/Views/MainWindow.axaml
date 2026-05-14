@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:DiveColorApp.Views"
+        x:Class="DiveColorApp.Views.MainWindow"
+        Icon="/Assets/dive-color-app.ico"
+        Title="DiveColorApp"
+        Width="1400" Height="860"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+    <views:MainView />
+</Window>

@@ -1,0 +1,266 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiveColorApp.ViewModels"
+             xmlns:ctrl="using:DiveColorApp.Controls"
+             x:Class="DiveColorApp.Views.EditorView"
+             x:DataType="vm:EditorViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ── Menu bar ────────────────────────────────────────────────── -->
+    <Menu Grid.Row="0" Padding="4,2">
+      <MenuItem Header="_File">
+        <MenuItem Header="Open Image…"   Command="{Binding OpenImageCommand}"   InputGesture="Ctrl+O" />
+        <MenuItem Header="Save Image…"   Command="{Binding SaveImageCommand}"   InputGesture="Ctrl+S" />
+        <Separator />
+        <MenuItem Header="Exit"          InputGesture="Alt+F4"
+                  Command="{Binding $parent[Window].DataContext.(vm:MainViewModel).NavigateTo}"
+                  CommandParameter="Exit" />
+      </MenuItem>
+      <MenuItem Header="_Presets">
+        <MenuItem Header="Load Preset…"  Command="{Binding LoadPresetCommand}" />
+        <MenuItem Header="Save Preset…"  Command="{Binding SavePresetCommand}" />
+      </MenuItem>
+      <MenuItem Header="_Process">
+        <MenuItem Header="Auto Analyze"  Command="{Binding ApplyAutoCommand}"      InputGesture="Ctrl+A" />
+        <MenuItem Header="Reset"         Command="{Binding ResetCommand}"           InputGesture="Ctrl+Z" />
+      </MenuItem>
+    </Menu>
+
+    <!-- ── Main area: image + right panel ─────────────────────────── -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,300">
+
+      <!-- Image comparison view -->
+      <ctrl:ImageComparisonView
+        Grid.Column="0"
+        BeforeImage="{Binding BeforeImage}"
+        AfterImage="{Binding AfterImage}"
+        Margin="0" />
+
+      <!-- Busy overlay -->
+      <Border Grid.Column="0" IsVisible="{Binding IsProcessing}"
+              Background="#40000000" IsHitTestVisible="False">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+          <ProgressBar IsIndeterminate="True" Width="200" />
+          <TextBlock Text="Processing…" HorizontalAlignment="Center" Foreground="White" />
+        </StackPanel>
+      </Border>
+
+      <!-- ── Right panel ─────────────────────────────────────────── -->
+      <Border Grid.Column="1"
+              BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+              BorderThickness="1,0,0,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="12,8,12,16" Spacing="2">
+
+            <!-- Auto / Manual toggle -->
+            <ToggleSwitch IsChecked="{Binding IsAutoMode, Mode=TwoWay}"
+                          OnContent="Auto" OffContent="Manual"
+                          Margin="0,4,0,8" />
+
+            <!-- Panel tab buttons -->
+            <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,8">
+              <Button Content="Enhance"    Command="{Binding SetActivePanelCommand}" CommandParameter="Enhance"
+                      Classes.accent="{Binding IsEnhancePanel}" FontSize="12" Padding="8,4" />
+              <Button Content="Algorithms" Command="{Binding SetActivePanelCommand}" CommandParameter="Algorithms"
+                      Classes.accent="{Binding IsAlgorithmPanel}" FontSize="12" Padding="8,4" />
+            </StackPanel>
+
+            <!-- ═══ ENHANCE PANEL ═══ -->
+            <StackPanel IsVisible="{Binding IsEnhancePanel}" Spacing="2">
+
+              <!-- Tone section -->
+              <TextBlock Text="TONE" FontSize="10" Opacity="0.55" Margin="0,8,0,4" FontWeight="SemiBold" />
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Exposure" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Exposure, Mode=TwoWay}"
+                        Minimum="-2" Maximum="2" TickFrequency="0.1" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Exposure, StringFormat={}{0:F1}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Contrast" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Contrast, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Contrast, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Highlights" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Highlights, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Highlights, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Shadows" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Shadows, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Shadows, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <!-- Color section -->
+              <TextBlock Text="COLOR" FontSize="10" Opacity="0.55" Margin="0,12,0,4" FontWeight="SemiBold" />
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Temperature" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Temperature, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Temperature, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Tint" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Tint, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Tint, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Saturation" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Saturation, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Saturation, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Vibrance" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Vibrance, Mode=TwoWay}"
+                        Minimum="-100" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Vibrance, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <!-- Detail section -->
+              <TextBlock Text="DETAIL" FontSize="10" Opacity="0.55" Margin="0,12,0,4" FontWeight="SemiBold" />
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Sharpness" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Sharpness, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Sharpness, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Noise Red." VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.NoiseReduction, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.NoiseReduction, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Dehaze" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Dehaze, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Dehaze, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <!-- Underwater section -->
+              <TextBlock Text="UNDERWATER" FontSize="10" Opacity="0.55" Margin="0,12,0,4" FontWeight="SemiBold" />
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Red Recovery" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.RedRecovery, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.RedRecovery, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Blue Red." VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.BlueReduction, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.BlueReduction, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Green Red." VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.GreenReduction, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.GreenReduction, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Depth (m)" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding Parameters.Depth, Mode=TwoWay}"
+                        Minimum="0" Maximum="40" IsEnabled="{Binding SlidersEnabled}" />
+                <TextBlock Grid.Column="2" Text="{Binding Parameters.Depth, StringFormat={}{0:F1}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+
+              <!-- Action buttons -->
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,16,0,0">
+                <Button Content="Auto Analyze" Command="{Binding ApplyAutoCommand}"  Padding="10,6" />
+                <Button Content="Reset"        Command="{Binding ResetCommand}"      Padding="10,6" />
+              </StackPanel>
+
+            </StackPanel>
+
+            <!-- ═══ ALGORITHMS PANEL ═══ -->
+            <StackPanel IsVisible="{Binding IsAlgorithmPanel}" Spacing="4">
+
+              <!-- Dive Color Corrector -->
+              <TextBlock Text="DIVE COLOR CORRECTOR" FontSize="10" Opacity="0.55"
+                         Margin="0,8,0,4" FontWeight="SemiBold" />
+              <TextBlock Text="Hue-shift + histogram normalization (Alva / Bech algorithm)"
+                         FontSize="11" Opacity="0.6" TextWrapping="Wrap" Margin="0,0,0,4" />
+              <Grid ColumnDefinitions="80,*,40">
+                <TextBlock Grid.Column="0" Text="Strength" VerticalAlignment="Center" />
+                <Slider Grid.Column="1" Value="{Binding DiveColorStrength, Mode=TwoWay}"
+                        Minimum="0" Maximum="100" />
+                <TextBlock Grid.Column="2" Text="{Binding DiveColorStrength, StringFormat={}{0:F0}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+                <Button Content="Apply"  Command="{Binding ApplyDiveColorCommand}" Padding="8,4" FontSize="12" />
+                <Button Content="Clear"  Command="{Binding ClearDiveColorCommand}" Padding="8,4" FontSize="12"
+                        IsEnabled="{Binding IsDiveColorApplied}" />
+              </StackPanel>
+
+            </StackPanel>
+
+            <!-- Preset name indicator -->
+            <Border IsVisible="{Binding CurrentPresetName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Background="{DynamicResource AccentFillColorDefaultBrush}" CornerRadius="4"
+                    Padding="8,4" Margin="0,12,0,0">
+              <TextBlock Text="{Binding CurrentPresetName, StringFormat='Preset: {0}'}"
+                         FontSize="11" Foreground="White" />
+            </Border>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- ── Status bar ──────────────────────────────────────────────── -->
+    <Border Grid.Row="2"
+            BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="12,4">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding StatusText}"
+                   VerticalAlignment="Center" FontSize="12" Opacity="0.8"
+                   TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="{Binding ProcessingTime, StringFormat='⏱ {0}'}"
+                     IsVisible="{Binding ProcessingTime, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     FontSize="12" Opacity="0.7" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>
